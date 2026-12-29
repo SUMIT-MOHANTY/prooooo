@@ -68,25 +68,25 @@ describe('TaskForm Component', () => {
     it('renders create task form with empty fields', () => {
       renderWithProviders(<TaskForm />);
 
-      // The component shows "Create" as the heading
-      expect(screen.getByText('Create Task')).toBeInTheDocument();
+      // The component shows "Create New Task" as the heading
+      expect(screen.getByText('Create New Task')).toBeInTheDocument();
       
-      // Check for form inputs by their placeholder or label
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      // Check for form inputs by their placeholder
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       expect(titleInput).toHaveValue('');
       
-      const descriptionInput = screen.getByPlaceholderText(/Add details about this task/i);
+      const descriptionInput = screen.getByPlaceholderText(/Enter task description/i);
       expect(descriptionInput).toHaveValue('');
       
-      // Check for status dropdown
-      const statusSelect = screen.getByLabelText(/status/i);
-      expect(statusSelect).toHaveValue('PENDING');
+      // Check for completed checkbox - should be unchecked by default
+      const completedCheckbox = screen.getByLabelText(/Mark as completed/i);
+      expect(completedCheckbox).not.toBeChecked();
     });
 
     it('validates title field on blur when empty', async () => {
       renderWithProviders(<TaskForm />);
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       
       // Focus and blur without entering text
       fireEvent.focus(titleInput);
@@ -100,7 +100,7 @@ describe('TaskForm Component', () => {
     it('validates title field on blur when too short', async () => {
       renderWithProviders(<TaskForm />);
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       
       fireEvent.change(titleInput, { target: { value: 'ab' } });
       fireEvent.blur(titleInput);
@@ -113,7 +113,7 @@ describe('TaskForm Component', () => {
     it('validates title field on blur when too long', async () => {
       renderWithProviders(<TaskForm />);
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       const longTitle = 'a'.repeat(256);
       
       fireEvent.change(titleInput, { target: { value: longTitle } });
@@ -127,7 +127,7 @@ describe('TaskForm Component', () => {
     it('validates description on blur when too long', async () => {
       renderWithProviders(<TaskForm />);
 
-      const descriptionInput = screen.getByPlaceholderText(/Add details about this task/i);
+      const descriptionInput = screen.getByPlaceholderText(/Enter task description/i);
       const longDescription = 'a'.repeat(5001);
       
       fireEvent.change(descriptionInput, { target: { value: longDescription } });
@@ -141,7 +141,7 @@ describe('TaskForm Component', () => {
     it('shows validation errors on submit when required fields are empty', async () => {
       renderWithProviders(<TaskForm />);
 
-      const submitButton = screen.getByRole('button', { name: /create task/i });
+      const submitButton = screen.getByRole('button', { name: /Create Task/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -154,20 +154,20 @@ describe('TaskForm Component', () => {
       
       renderWithProviders(<TaskForm />);
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
-      const descriptionInput = screen.getByPlaceholderText(/Add details about this task/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
+      const descriptionInput = screen.getByPlaceholderText(/Enter task description/i);
 
       fireEvent.change(titleInput, { target: { value: 'Valid Test Task' } });
       fireEvent.change(descriptionInput, { target: { value: 'A valid description' } });
 
-      const submitButton = screen.getByRole('button', { name: /create task/i });
+      const submitButton = screen.getByRole('button', { name: /Create Task/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
         expect(mockCreateTask).toHaveBeenCalledWith({
           title: 'Valid Test Task',
           description: 'A valid description',
-          status: 'PENDING',
+          completed: false,
         });
       });
     });
@@ -177,10 +177,10 @@ describe('TaskForm Component', () => {
       
       renderWithProviders(<TaskForm />);
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       fireEvent.change(titleInput, { target: { value: 'New Task' } });
 
-      const submitButton = screen.getByRole('button', { name: /create task/i });
+      const submitButton = screen.getByRole('button', { name: /Create Task/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -194,7 +194,7 @@ describe('TaskForm Component', () => {
       id: '123',
       title: 'Existing Task',
       description: 'Existing description',
-      status: 'PENDING',
+      completed: false,
       createdAt: '2024-01-01T00:00:00Z',
       updatedAt: '2024-01-01T00:00:00Z',
     };
@@ -217,28 +217,27 @@ describe('TaskForm Component', () => {
 
       // Wait for form to be populated
       await waitFor(() => {
-        const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i) as HTMLInputElement;
+        const titleInput = screen.getByPlaceholderText(/Enter task title/i) as HTMLInputElement;
         return titleInput.value === 'Existing Task';
       }, { timeout: 3000 });
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i) as HTMLInputElement;
-      const descriptionInput = screen.getByPlaceholderText(/Add details about this task/i) as HTMLTextAreaElement;
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i) as HTMLInputElement;
+      const descriptionInput = screen.getByPlaceholderText(/Enter task description/i) as HTMLTextAreaElement;
 
       expect(titleInput.value).toBe('Existing Task');
       expect(descriptionInput.value).toBe('Existing description');
     });
 
     it('validates updated title on blur when empty', async () => {
-      mockCreateTask.mockResolvedValue(mockTask);
       renderWithProviders(<TaskForm />);
 
       // Wait for form to load
       await waitFor(() => {
-        const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i) as HTMLInputElement;
+        const titleInput = screen.getByPlaceholderText(/Enter task title/i) as HTMLInputElement;
         return titleInput.value === 'Existing Task';
       }, { timeout: 3000 });
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       fireEvent.change(titleInput, { target: { value: '' } });
       fireEvent.blur(titleInput);
 
@@ -248,48 +247,46 @@ describe('TaskForm Component', () => {
     });
 
     it('submits updated task successfully', async () => {
-      mockCreateTask.mockResolvedValue(mockTask);
       mockUpdateTask.mockResolvedValue({ ...mockTask, title: 'Updated Task' });
       
       renderWithProviders(<TaskForm />);
 
       // Wait for form to load
       await waitFor(() => {
-        const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i) as HTMLInputElement;
+        const titleInput = screen.getByPlaceholderText(/Enter task title/i) as HTMLInputElement;
         return titleInput.value === 'Existing Task';
       }, { timeout: 3000 });
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       fireEvent.change(titleInput, { target: { value: 'Updated Task' } });
 
-      const submitButton = screen.getByRole('button', { name: /update task/i });
+      const submitButton = screen.getByRole('button', { name: /Update Task/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
         expect(mockUpdateTask).toHaveBeenCalledWith('123', {
           title: 'Updated Task',
           description: 'Existing description',
-          status: 'PENDING',
+          completed: false,
         });
       });
     });
 
     it('navigates to tasks list after successful update', async () => {
-      mockCreateTask.mockResolvedValue(mockTask);
       mockUpdateTask.mockResolvedValue({ ...mockTask, title: 'Updated Task' });
       
       renderWithProviders(<TaskForm />);
 
       // Wait for form to load
       await waitFor(() => {
-        const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i) as HTMLInputElement;
+        const titleInput = screen.getByPlaceholderText(/Enter task title/i) as HTMLInputElement;
         return titleInput.value === 'Existing Task';
       }, { timeout: 3000 });
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       fireEvent.change(titleInput, { target: { value: 'Updated Task' } });
 
-      const submitButton = screen.getByRole('button', { name: /update task/i });
+      const submitButton = screen.getByRole('button', { name: /Update Task/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -299,19 +296,23 @@ describe('TaskForm Component', () => {
   });
 
   describe('Form Interactions', () => {
-    it('allows changing status dropdown value', () => {
+    it('allows toggling completed checkbox', () => {
       renderWithProviders(<TaskForm />);
 
-      const statusSelect = screen.getByLabelText(/status/i);
-      fireEvent.change(statusSelect, { target: { value: 'COMPLETED' } });
+      const completedCheckbox = screen.getByLabelText(/Mark as completed/i);
+      expect(completedCheckbox).not.toBeChecked();
 
-      expect(statusSelect).toHaveValue('COMPLETED');
+      fireEvent.click(completedCheckbox);
+      expect(completedCheckbox).toBeChecked();
+
+      fireEvent.click(completedCheckbox);
+      expect(completedCheckbox).not.toBeChecked();
     });
 
     it('clears validation error when user starts typing', async () => {
       renderWithProviders(<TaskForm />);
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       
       // Trigger validation error
       fireEvent.blur(titleInput);
@@ -332,10 +333,10 @@ describe('TaskForm Component', () => {
       
       renderWithProviders(<TaskForm />);
 
-      const titleInput = screen.getByPlaceholderText(/Enter a descriptive title/i);
+      const titleInput = screen.getByPlaceholderText(/Enter task title/i);
       fireEvent.change(titleInput, { target: { value: 'Test Task' } });
 
-      const submitButton = screen.getByRole('button', { name: /create task/i });
+      const submitButton = screen.getByRole('button', { name: /Create Task/i });
       fireEvent.click(submitButton);
 
       expect(submitButton).toBeDisabled();
