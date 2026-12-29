@@ -2,10 +2,11 @@
  * Layout Component
  * 
  * Main application layout with responsive Navbar, content area, and footer.
+ * Uses the design system CSS classes for consistent styling.
  * Wraps all pages with consistent structure.
  * 
  * @author Frontend Team
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 import { Outlet } from 'react-router-dom';
@@ -14,18 +15,27 @@ import { Toast } from './Toast';
 
 export const Layout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="layout">
+      {/* Navigation */}
       <Navbar />
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Outlet />
+      
+      {/* Main Content Area */}
+      <main className="layout__main">
+        <div className="container layout__content">
+          <Outlet />
+        </div>
       </main>
-      <footer className="bg-white border-t border-gray-200 py-4 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-sm text-gray-500">
+      
+      {/* Footer */}
+      <footer className="layout__footer">
+        <div className="container">
+          <p className="layout__footer-text">
             © {new Date().getFullYear()} Todo App. Built with React & Spring Boot.
           </p>
         </div>
       </footer>
+      
+      {/* Toast Notifications */}
       <Toast />
     </div>
   );
