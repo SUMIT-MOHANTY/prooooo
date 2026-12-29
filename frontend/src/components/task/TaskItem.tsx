@@ -11,6 +11,7 @@
 import React, { useState } from 'react';
 import { Task } from '../../types/task';
 import { formatRelativeTime } from '../../lib/utils';
+import './TaskItem.css';
 
 /**
  * Props for TaskItem component
@@ -107,27 +108,37 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           checked={task.completed}
           onChange={handleToggle}
           disabled={loading || isToggling}
-          className="task-item__input"
+          className="task-item__checkbox-input"
           aria-label={`Mark "${task.title}" as ${task.completed ? 'incomplete' : 'complete'}`}
         />
         <label 
           htmlFor={`task-checkbox-${task.id}`}
           className="task-item__checkbox-label"
         >
-          <span className="task-item__checkmark"></span>
+          <span className="task-item__checkbox-custom">
+            <svg 
+              className="task-item__checkbox-checkmark" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="currentColor" 
+              strokeWidth="3"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
         </label>
       </div>
 
-      {/* Task content */}
-      <div 
-        className="task-item__content"
-        onClick={handleEditClick}
-        role={onEdit ? 'button' : undefined}
-        tabIndex={onEdit ? 0 : undefined}
-      >
-        <h3 className="task-item__title">
+      {/* Task Content */}
+      <div className="task-item__content">
+        <button 
+          className="task-item__title"
+          onClick={handleEditClick}
+          disabled={loading}
+          title="Click to edit task"
+        >
           {task.title}
-        </h3>
+        </button>
         
         {task.description && (
           <p className="task-item__description">
@@ -135,50 +146,56 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           </p>
         )}
         
-        <span className="task-item__meta">
-          Updated {relativeTime}
-        </span>
+        <div className="task-item__meta">
+          <span className="task-item__meta-date">
+            Updated {relativeTime}
+          </span>
+          {task.completed && (
+            <span className="task-item__meta-status task-item__meta-status--completed">
+              Completed
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Actions */}
+      {/* Action Buttons */}
       <div className="task-item__actions">
-        {onEdit && (
-          <button
-            className="task-item__btn task-item__btn--edit"
-            onClick={handleEditClick}
-            disabled={loading}
-            aria-label={`Edit task: ${task.title}`}
-            title="Edit task"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-            </svg>
-          </button>
-        )}
+        <button
+          className="task-item__action-btn task-item__action-btn--edit"
+          onClick={handleEditClick}
+          disabled={loading}
+          aria-label="Edit task"
+          title="Edit task"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 013 0 3 3 0 010 3l-9.5 9.5L7 18l2-2 9.5-9.5z" />
+          </svg>
+        </button>
         
         <button
-          className="task-item__btn task-item__btn--delete"
+          className="task-item__action-btn task-item__action-btn--delete"
           onClick={handleDeleteClick}
           disabled={loading}
-          aria-label={`Delete task: ${task.title}`}
+          aria-label="Delete task"
           title="Delete task"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="3 6 5 6 21 6" />
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
           </svg>
         </button>
       </div>
 
-      {/* Delete confirmation modal */}
+      {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="task-item__confirm-overlay" role="dialog" aria-modal="true">
-          <div className="task-item__confirm-dialog">
-            <p className="task-item__confirm-text">
-              Delete "{task.title}"?
+        <div className="task-item__modal">
+          <div className="task-item__modal-content">
+            <h3 className="task-item__modal-title">Delete Task?</h3>
+            <p className="task-item__modal-text">
+              Are you sure you want to delete "{task.title}"? This action cannot be undone.
             </p>
-            <div className="task-item__confirm-actions">
+            <div className="task-item__modal-actions">
               <button
                 className="task-item__confirm-btn task-item__confirm-btn--cancel"
                 onClick={handleCancelDelete}
