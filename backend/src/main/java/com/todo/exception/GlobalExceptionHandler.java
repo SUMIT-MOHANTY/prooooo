@@ -17,6 +17,9 @@ import java.util.Map;
 /**
  * Global exception handler for the application.
  * Returns RFC 7807 ProblemDetail compliant responses.
+ *
+ * @author Todo App Team
+ * @version 1.0.0
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -24,36 +27,44 @@ public class GlobalExceptionHandler {
     private static final String DEFAULT_TYPE = "about:blank";
 
     /**
-     * Handle TaskNotFoundException - returns 404 Not Found
+     * Handle TaskNotFoundException - returns 404 Not Found.
+     *
+     * @param ex the TaskNotFoundException
+     * @param request the web request
+     * @return ResponseEntity with ProblemDetail
      */
     @ExceptionHandler(TaskNotFoundException.class)
     public ResponseEntity<ProblemDetail> handleTaskNotFoundException(
             TaskNotFoundException ex, WebRequest request) {
-        
+
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND, ex.getMessage());
         problemDetail.setType(URI.create(DEFAULT_TYPE));
         problemDetail.setTitle("Task Not Found");
         problemDetail.setProperty("timestamp", Instant.now().toString());
         problemDetail.setProperty("path", request.getContextPath());
-        
+
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problemDetail);
     }
 
     /**
-     * Handle validation errors - returns 400 Bad Request
+     * Handle validation errors - returns 400 Bad Request.
+     *
+     * @param ex the MethodArgumentNotValidException
+     * @param request the web request
+     * @return ResponseEntity with ProblemDetail containing validation errors
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidationExceptions(
             MethodArgumentNotValidException ex, WebRequest request) {
-        
+
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach((error) -> {
             String fieldName = ((FieldError) error).getField();
             String errorMessage = error.getDefaultMessage();
             errors.put(fieldName, errorMessage);
         });
-        
+
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST, "Validation failed");
         problemDetail.setType(URI.create(DEFAULT_TYPE));
@@ -61,17 +72,21 @@ public class GlobalExceptionHandler {
         problemDetail.setProperty("timestamp", Instant.now().toString());
         problemDetail.setProperty("path", request.getContextPath());
         problemDetail.setProperty("errors", errors);
-        
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problemDetail);
     }
 
     /**
-     * Handle all other exceptions - returns 500 Internal Server Error
+     * Handle all other exceptions - returns 500 Internal Server Error.
+     *
+     * @param ex the Exception
+     * @param request the web request
+     * @return ResponseEntity with ProblemDetail
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleGlobalException(
             Exception ex, WebRequest request) {
-        
+
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred");
         problemDetail.setType(URI.create(DEFAULT_TYPE));
@@ -79,7 +94,7 @@ public class GlobalExceptionHandler {
         problemDetail.setProperty("timestamp", Instant.now().toString());
         problemDetail.setProperty("path", request.getContextPath());
         problemDetail.setProperty("error", ex.getMessage());
-        
+
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problemDetail);
     }
 }
