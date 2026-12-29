@@ -1,0 +1,248 @@
+/**
+ * SearchBar Component Styles
+ * 
+ * Modern search input with icon, clear button, and focus ring.
+ * Features pill-style design, smooth transitions, and mobile-responsive layout.
+ * 
+ * @author Frontend Team
+ * @version 1.0.0
+ */
+
+/* ============================================
+   SEARCH BAR CONTAINER
+   ============================================ */
+
+.search-bar {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* ============================================
+   SEARCH INPUT WRAPPER
+   Positioning container for icon and input
+   ============================================ */
+
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* ============================================
+   SEARCH ICON
+   Positioned absolutely on the left
+   ============================================ */
+
+.search-icon {
+  position: absolute;
+  left: var(--space-3);
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+  transition: color var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+/* Change icon color when input is focused */
+.search-input-wrapper:focus-within .search-icon {
+  color: var(--color-primary);
+}
+
+/* ============================================
+   SEARCH INPUT
+   Main text input with pill-style design
+   ============================================ */
+
+.search-input {
+  width: 100%;
+  height: var(--input-height-md);
+  padding: 0 var(--space-10) 0 var(--space-10);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-full);
+  transition: all var(--duration-fast) var(--ease-out);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Placeholder styling */
+.search-input::placeholder {
+  color: var(--color-text-tertiary);
+  opacity: 1;
+}
+
+/* Focus state with ring */
+.search-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Hover state when not focused */
+.search-input:hover:not(:focus):not(:disabled) {
+  border-color: var(--color-border-hover);
+}
+
+/* ============================================
+   CLEAR BUTTON
+   Appears when input has value
+   ============================================ */
+
+.clear-button {
+  position: absolute;
+  right: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  color: var(--color-text-tertiary);
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.clear-button:hover:not(:disabled) {
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-tertiary);
+}
+
+.clear-button:active:not(:disabled) {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-secondary);
+  transform: scale(0.95);
+}
+
+.clear-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ============================================
+   DISABLED STATE
+   ============================================ */
+
+.search-input:disabled {
+  color: var(--color-text-tertiary);
+  background-color: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.search-input-wrapper:has(.search-input:disabled) .search-icon {
+  color: var(--color-text-quaternary);
+}
+
+.clear-button:disabled {
+  color: var(--color-text-quaternary);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   Mobile optimizations
+   ============================================ */
+
+@media (max-width: 640px) {
+  .search-bar {
+    max-width: 100%;
+  }
+  
+  .search-input {
+    height: var(--input-height-lg);
+    padding-left: var(--space-11);
+    padding-right: var(--space-11);
+    font-size: var(--font-size-lg);
+  }
+  
+  .search-icon {
+    left: var(--space-4);
+  }
+  
+  .clear-button {
+    right: var(--space-3);
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ============================================
+   DARK MODE OVERRIDES
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+  .search-input {
+    background-color: var(--color-bg-secondary);
+    border-color: var(--color-border-secondary);
+  }
+  
+  .search-input:hover:not(:focus):not(:disabled) {
+    border-color: var(--color-border-tertiary);
+  }
+  
+  .clear-button:hover:not(:disabled) {
+    background-color: var(--color-bg-tertiary);
+  }
+}
+
+/* ============================================
+   REDUCED MOTION
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .search-input,
+  .search-icon,
+  .clear-button {
+    transition: none;
+  }
+}
+
+/* ============================================
+   HIGH CONTRAST MODE
+   ============================================ */
+
+@media (prefers-contrast: more) {
+  .search-input {
+    border-width: 2px;
+    border-color: var(--color-text-primary);
+  }
+  
+  .search-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px var(--color-primary-200);
+  }
+  
+  .clear-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================
+   FOCUS VISIBLE (keyboard navigation)
+   ============================================ */
+
+.clear-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-full);
+}
+
+.search-input:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}

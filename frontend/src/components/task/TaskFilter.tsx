@@ -1,68 +1,68 @@
 /**
  * TaskFilter Component
  * 
- * Filter buttons for task completion status.
- * Provides All/Active/Completed filter options with visual active states.
+ * Provides filtering options for the task list with status-based tabs.
+ * Supports All, Active, and Completed filter states with styled pill buttons.
  * 
  * @author Frontend Team
  * @version 1.0.0
  */
 
-import React from 'react';
+import './TaskFilter.css';
 
-/**
- * Filter type for task completion status
- */
 export type FilterType = 'all' | 'active' | 'completed';
 
-/**
- * Props for TaskFilter component
- */
 interface TaskFilterProps {
-  /** Currently active filter */
+  /** Current active filter state */
   currentFilter: FilterType;
-  /** Called when filter changes */
+  /** Callback when filter is changed */
   onFilterChange: (filter: FilterType) => void;
+  /** Optional CSS class for custom styling */
+  className?: string;
+  /** Optional flag to disable all filter buttons */
+  disabled?: boolean;
 }
-
-/**
- * Handles cases where label is returned as an object
- */
-const getLabelText = (label: string): string => {
-  return label;
-};
 
 /**
  * TaskFilter Component
  * 
- * Renders filter buttons for All, Active, and Completed tasks.
- * Highlights the active filter with distinct styling.
+ * Renders a pill-style filter button group for task status filtering.
+ * Features smooth transitions, disabled states, and responsive layout.
+ * 
+ * Features:
+ * - Three filter states: All, Active, Completed
+ * - Active state highlighting with gradient accent
+ * - Hover and focus state styling
+ * - Disabled state for loading/submitting
+ * - Accessible aria-pressed attributes
  */
 export const TaskFilter: React.FC<TaskFilterProps> = ({
   currentFilter,
   onFilterChange,
+  className = '',
+  disabled = false,
 }) => {
-  /**
-   * Filter configuration with type-safe labels
-   */
-  const filters: { value: FilterType; label: string }[] = [
-    { value: 'all', label: 'All' },
-    { value: 'active', label: 'Active' },
-    { value: 'completed', label: 'Completed' },
+  const filters: { type: FilterType; label: string; icon: string }[] = [
+    { type: 'all', label: 'All Tasks', icon: '≡' },
+    { type: 'active', label: 'Active', icon: '○' },
+    { type: 'completed', label: 'Completed', icon: '✓' },
   ];
 
   return (
-    <div className="task-filter" role="group" aria-label="Filter tasks by status">
-      {filters.map(({ value, label }) => (
+    <div className={`task-filter ${className}`} role="group" aria-label="Task filters">
+      {filters.map(({ type, label, icon }) => (
         <button
-          key={value}
+          key={type}
           type="button"
-          className={`task-filter__button ${currentFilter === value ? 'task-filter__button--active' : ''}`}
-          onClick={() => onFilterChange(value)}
-          aria-pressed={currentFilter === value}
-          aria-label={`Show ${label.toLowerCase()} tasks`}
+          className={`task-filter__button ${currentFilter === type ? 'task-filter__button--active' : ''}`}
+          onClick={() => onFilterChange(type)}
+          disabled={disabled}
+          aria-pressed={currentFilter === type}
         >
-          {getLabelText(label)}
+          <span className="task-filter__icon" aria-hidden="true">
+            {icon}
+          </span>
+          <span className="task-filter__label">{label}</span>
         </button>
       ))}
     </div>
