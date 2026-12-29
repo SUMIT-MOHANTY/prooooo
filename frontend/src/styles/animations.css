@@ -1,0 +1,737 @@
+/**
+ * animations.css
+ *
+ * Global animations and transitions for the Todo Application.
+ * Provides smooth, polished UX with meaningful motion.
+ *
+ * @author Frontend Team
+ * @version 1.0.0
+ */
+
+/* ============================================
+   Page Load Animations
+   ============================================ */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-duration-normal) var(--ease-out) forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--transition-duration-normal) var(--ease-out) forwards;
+}
+
+.animate-fade-in-scale {
+  animation: fadeInScale var(--transition-duration-normal) var(--ease-out) forwards;
+}
+
+/* Page load animation class */
+.page-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--transition-duration-slow) var(--ease-out),
+              transform var(--transition-duration-slow) var(--ease-out);
+}
+
+/* ============================================
+   Staggered List Animations
+   ============================================ */
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+}
+
+.stagger-enter {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.stagger-enter-active {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity var(--transition-duration-normal) var(--ease-out),
+              transform var(--transition-duration-normal) var(--ease-out);
+}
+
+.stagger-exit {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.stagger-exit-active {
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity var(--transition-duration-fast) var(--ease-in),
+              transform var(--transition-duration-fast) var(--ease-in);
+}
+
+/* Task item specific animations */
+.task-item-enter {
+  animation: slideInRight var(--transition-duration-normal) var(--ease-out) forwards;
+}
+
+.task-item-exit {
+  animation: slideOutLeft var(--transition-duration-fast) var(--ease-in) forwards;
+}
+
+/* Stagger delay utilities */
+.stagger-1 { animation-delay: calc(var(--animation-stagger-base) * 1); }
+.stagger-2 { animation-delay: calc(var(--animation-stagger-base) * 2); }
+.stagger-3 { animation-delay: calc(var(--animation-stagger-base) * 3); }
+.stagger-4 { animation-delay: calc(var(--animation-stagger-base) * 4); }
+.stagger-5 { animation-delay: calc(var(--animation-stagger-base) * 5); }
+.stagger-6 { animation-delay: calc(var(--animation-stagger-base) * 6); }
+.stagger-7 { animation-delay: calc(var(--animation-stagger-base) * 7); }
+.stagger-8 { animation-delay: calc(var(--animation-stagger-base) * 8); }
+.stagger-9 { animation-delay: calc(var(--animation-stagger-base) * 9); }
+.stagger-10 { animation-delay: calc(var(--animation-stagger-base) * 10); }
+
+/* ============================================
+   Modal/Dialog Animations
+   ============================================ */
+
+@keyframes modalBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalBackdropFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modalScaleOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+}
+
+.modal-backdrop-enter {
+  animation: modalBackdropFadeIn var(--transition-duration-normal) var(--ease-out) forwards;
+}
+
+.modal-backdrop-exit {
+  animation: modalBackdropFadeOut var(--transition-duration-fast) var(--ease-in) forwards;
+}
+
+.modal-enter {
+  animation: modalScaleIn var(--transition-duration-normal) var(--ease-spring) forwards;
+}
+
+.modal-exit {
+  animation: modalScaleOut var(--transition-duration-fast) var(--ease-in) forwards;
+}
+
+/* ============================================
+   Button Press Feedback Animations
+   ============================================ */
+
+@keyframes buttonPressDown {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(var(--button-press-scale));
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes buttonRipple {
+  0% {
+    transform: scale(0);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes buttonGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--primary-color-alpha);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(99, 102, 241, 0);
+  }
+}
+
+.btn-press-effect {
+  transition: transform var(--transition-duration-fast) var(--ease-out),
+              box-shadow var(--transition-duration-fast) var(--ease-out);
+}
+
+.btn-press-effect:active {
+  transform: scale(var(--button-press-scale));
+}
+
+.btn-press-effect:active:not(:disabled) {
+  animation: buttonPressDown var(--animation-duration-normal) var(--ease-out);
+}
+
+/* Ripple effect container */
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, var(--primary-color-alpha) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn-ripple:active::after {
+  animation: buttonRipple var(--transition-duration-normal) var(--ease-out);
+}
+
+/* ============================================
+   Toast Notification Animations
+   ============================================ */
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%) translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%) translateY(0);
+  }
+}
+
+@keyframes toastSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100%) translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes toastSlideOutLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-100%) translateY(0);
+  }
+}
+
+@keyframes toastExpand {
+  from {
+    max-height: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 200px;
+    margin-bottom: var(--space-2);
+    opacity: 1;
+  }
+}
+
+@keyframes toastCollapse {
+  from {
+    max-height: 200px;
+    margin-bottom: var(--space-2);
+    opacity: 1;
+  }
+  to {
+    max-height: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes toastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Toast entrance animation */
+.toast-enter {
+  animation: toastSlideIn var(--toast-animation-duration) var(--ease-out) forwards;
+}
+
+.toast-exit {
+  animation: toastSlideOut var(--transition-duration-fast) var(--ease-in) forwards;
+}
+
+.toast-enter-left {
+  animation: toastSlideInLeft var(--toast-animation-duration) var(--ease-out) forwards;
+}
+
+.toast-exit-left {
+  animation: toastSlideOutLeft var(--transition-duration-fast) var(--ease-in) forwards;
+}
+
+/* Toast progress bar animation */
+.toast-progress-bar {
+  animation: toastProgress linear forwards;
+}
+
+/* ============================================
+   Loading Spinner Animations
+   ============================================ */
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes loading-dots {
+  0%, 80%, 100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Standard spinner */
+.spinner {
+  animation: spin var(--spinner-animation-duration) linear infinite;
+}
+
+/* Slow spinner */
+.spinner-slow {
+  animation: spin-slow 2s linear infinite;
+}
+
+/* Pulse ring animation */
+.pulse-ring {
+  position: relative;
+}
+
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-color);
+  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Loading dots animation */
+.loading-dots span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  animation: loading-dots 1.4s infinite ease-in-out both;
+  margin: 0 2px;
+}
+
+.loading-dots span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.loading-dots span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+.loading-dots span:nth-child(3) {
+  animation-delay: 0s;
+}
+
+/* Shimmer/skeleton loading */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-color) 25%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-color) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ============================================
+   Status Badge Animations
+   ============================================ */
+
+@keyframes statusPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes statusGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--success-color-alpha);
+  }
+  50% {
+    box-shadow: 0 0 8px 2px var(--success-color-alpha);
+  }
+}
+
+.status-badge-pulse {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.status-badge-glow {
+  animation: statusGlow 2s ease-in-out infinite;
+}
+
+/* ============================================
+   Checkbox Animations
+   ============================================ */
+
+@keyframes checkmarkDraw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes checkboxBounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.checkbox-animate:checked {
+  animation: checkboxBounce var(--transition-duration-fast) var(--ease-spring);
+}
+
+.checkbox-animate:checked + svg path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: checkmarkDraw var(--transition-duration-normal) var(--ease-out) forwards;
+}
+
+/* ============================================
+   Hover and Focus Animations
+   ============================================ */
+
+@keyframes focusRingPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--primary-color-alpha);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0);
+  }
+}
+
+.hover-lift {
+  transition: transform var(--transition-duration-fast) var(--ease-out),
+              box-shadow var(--transition-duration-fast) var(--ease-out);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.hover-scale {
+  transition: transform var(--transition-duration-fast) var(--ease-out);
+}
+
+.hover-scale:hover {
+  transform: scale(1.02);
+}
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--primary-color-alpha);
+  animation: focusRingPulse 2s ease-in-out infinite;
+}
+
+/* ============================================
+   Shake/Error Animations
+   ============================================ */
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-4px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.5s var(--ease-out);
+}
+
+/* ============================================
+   Scroll Animations
+   ============================================ */
+
+@keyframes scrollIndicator {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 0.5;
+  }
+}
+
+.scroll-indicator {
+  animation: scrollIndicator 1.5s ease-in-out infinite;
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scroll snap for lists */
+.scroll-snap-container {
+  scroll-snap-type: y proximity;
+}
+
+.scroll-snap-item {
+  scroll-snap-align: start;
+}
+
+/* ============================================
+   Utility Animation Classes
+   ============================================ */
+
+/* Animation delay utilities */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-600 { animation-delay: 600ms; }
+.delay-700 { animation-delay: 700ms; }
+.delay-800 { animation-delay: 800ms; }
+.delay-900 { animation-delay: 900ms; }
+.delay-1000 { animation-delay: 1000ms; }
+
+/* Animation duration utilities */
+.duration-fast { animation-duration: var(--transition-duration-fast); }
+.duration-normal { animation-duration: var(--transition-duration-normal); }
+.duration-slow { animation-duration: var(--transition-duration-slow); }
+
+/* Animation fill mode */
+.fill-forwards { animation-fill-mode: forwards; }
+.fill-backwards { animation-fill-mode: backwards; }
+.fill-both { animation-fill-mode: both; }
+
+/* Animation timing functions */
+.ease-linear { animation-timing-function: linear; }
+.ease-in { animation-timing-function: var(--ease-in); }
+.ease-out { animation-timing-function: var(--ease-out); }
+.ease-in-out { animation-timing-function: var(--ease-in-out); }
+.ease-spring { animation-timing-function: var(--ease-spring); }
+
+/* Animation iteration counts */
+.iteration-1 { animation-iteration-count: 1; }
+.iteration-2 { animation-iteration-count: 2; }
+.iteration-3 { animation-iteration-count: 3; }
+.iteration-infinite { animation-iteration-count: infinite; }
+
+/* ============================================
+   Reduced Motion Support
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-fade-in,
+  .animate-fade-in-up,
+  .animate-fade-in-scale,
+  .stagger-enter,
+  .task-item-enter,
+  .modal-enter,
+  .toast-enter,
+  .toast-enter-left,
+  .spinner,
+  .spinner-slow,
+  .shimmer {
+    animation: none !important;
+  }
+
+  .hover-lift:hover,
+  .hover-scale:hover,
+  .btn-press-effect:active {
+    transform: none !important;
+  }
+}

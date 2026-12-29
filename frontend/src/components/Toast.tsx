@@ -3,6 +3,7 @@
  * 
  * Displays stacked toast notifications with auto-dismiss.
  * Includes success, error, warning, and info variants.
+ * Enhanced with smooth slide-in animations and visual effects.
  * 
  * @author Frontend Team
  * @version 1.0.0
@@ -74,28 +75,49 @@ export const Toast: React.FC = () => {
     }
   };
 
+  const getProgressColor = (type: string) => {
+    switch (type) {
+      case 'success':
+        return 'bg-green-500';
+      case 'error':
+        return 'bg-red-500';
+      case 'warning':
+        return 'bg-yellow-500';
+      case 'info':
+        return 'bg-blue-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
   return (
     <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
       {toasts.map((toast, index) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto min-w-80 max-w-md p-4 rounded-lg border shadow-lg transition-all duration-300 transform ${getBgColor(toast.type)} ${getTextColor(toast.type)}`}
+          className={`
+            pointer-events-auto 
+            min-w-80 max-w-md p-4 
+            rounded-lg border shadow-lg
+            animate-toast-slide-in
+            ${getBgColor(toast.type)} ${getTextColor(toast.type)}
+          `}
           style={{
-            transform: `translateY(${index * 4}px)`,
+            animationDelay: `${index * 50}ms`,
           }}
           role="alert"
           aria-live="polite"
         >
           <div className="flex items-start gap-3">
-            <div className="flex-shrink-0 mt-0.5">
+            <div className="flex-shrink-0 mt-0.5 animate-fade-in">
               {getIcon(toast.type)}
             </div>
-            <div className="flex-1">
+            <div className="flex-1 animate-fade-in" style={{ animationDelay: '100ms' }}>
               <p className="text-sm font-medium">{toast.message}</p>
             </div>
             <button
               onClick={() => removeToast(toast.id)}
-              className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+              className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors hover:scale-110 active:scale-95 transform duration-200"
               aria-label="Close notification"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,11 +125,16 @@ export const Toast: React.FC = () => {
               </svg>
             </button>
           </div>
-          {/* Progress bar for auto-dismiss */}
+          {/* Progress bar for auto-dismiss with smooth animation */}
           <div className="mt-3 h-1 bg-current opacity-20 rounded-full overflow-hidden">
             <div 
-              className="h-full bg-current origin-left animate-shrink"
-              style={{ animationDuration: '5000ms' }}
+              className={`h-full ${getProgressColor(toast.type)} origin-left`}
+              style={{ 
+                animationName: 'toast-progress-shrink',
+                animationDuration: '5000ms',
+                animationTimingFunction: 'linear',
+                animationFillMode: 'forwards'
+              }}
             />
           </div>
         </div>

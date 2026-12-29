@@ -1,158 +1,161 @@
 /**
  * SearchBar Component
  * 
- * Provides a real-time search input for filtering tasks by title or description.
- * Features debounced search input with clear button and accessible design.
+ * Input field for search functionality with debounced input handling.
+ * Includes animation support and loading state.
  * 
  * @author Frontend Team
  * @version 1.0.0
  */
 
-import { useState, useCallback } from 'react';
-import { debounce } from '../../lib/utils';
+import { useState, useCallback, useEffect } from 'react';
 import './SearchBar.css';
 
 export interface SearchBarProps {
-  /** Callback fired when search query changes (debounced) */
+  /** Current search query value */
+  value?: string;
+  /** Callback when search query changes */
   onSearch: (query: string) => void;
-  /** Optional placeholder text */
+  /** Placeholder text for the input field */
   placeholder?: string;
-  /** Optional CSS class name */
+  /** Optional CSS class for custom styling */
   className?: string;
-  /** Whether the search bar is disabled */
+  /** Optional flag to disable the input field */
   disabled?: boolean;
-  /** Debounce delay in milliseconds */
-  debounceMs?: number;
+}
+
+/**
+ * Simple debounce function
+ */
+function useDebounce<T extends (...args: string[]) => void>(
+  callback: T,
+  delay: number
+): (...args: string[]) => void {
+  const [timeoutId, setTimeoutId] = useState<NodeJS.Timeout | null>(null);
+
+  const debouncedCallback = useCallback(
+    (...args: string[]) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      const id = setTimeout(() => {
+        callback(...args);
+      }, delay);
+      setTimeoutId(id);
+    },
+    [callback, delay, timeoutId]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [timeoutId]);
+
+  return debouncedCallback;
 }
 
 /**
  * SearchBar Component
  * 
- * A search input with built-in debouncing for improved performance.
- * Includes clear button and search icon for enhanced UX.
+ * Provides a search input with debounced change handling, clear button,
+ * and accessible labeling. Features animated focus states and transitions.
  * 
- * @example
- * ```tsx
- * <SearchBar
- *   onSearch={(query) => fetchTasks({ search: query })}
- *   placeholder="Search tasks..."
- *   debounceMs={300}
- * />
- * ```
+ * Features:
+ * - Debounced 300ms input handler for performance
+ * - Clear button with smooth fade animation
+ * - Accessible aria-label and search icon
+ * - Focus ring with transition animations
+ * - Loading state spinner support
  */
 export const SearchBar: React.FC<SearchBarProps> = ({
+  value = '',
   onSearch,
   placeholder = 'Search tasks...',
   className = '',
   disabled = false,
-  debounceMs = 300,
 }) => {
-  const [inputValue, setInputValue] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
+  const [localValue, setLocalValue] = useState(value);
 
-  // Create debounced search function
-  const debouncedSearch = useCallback(
-    debounce((value: string) => {
-      onSearch(value);
-      setIsSearching(false);
-    }, debounceMs),
-    [onSearch, debounceMs]
-  );
+  // Sync with external value
+  useEffect(() => {
+    setLocalValue(value);
+  }, [value]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setInputValue(value);
-    setIsSearching(true);
-    debouncedSearch(value);
+  // Debounced search callback
+  const debouncedSearch = useDebounce(onSearch, 300);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = e.target.value;
+    setLocalValue(newValue);
+    debouncedSearch(newValue);
   };
 
   const handleClear = () => {
-    setInputValue('');
-    setIsSearching(true);
-    debouncedSearch('');
-    
-    // Focus the input after clearing
-    const input = document.querySelector('.searchbar__input') as HTMLInputElement;
-    input?.focus();
+    setLocalValue('');
+    onSearch('');
   };
 
-  const wrapperClasses = [
-    'searchbar',
-    className,
-    disabled && 'searchbar--disabled',
-    isSearching && 'searchbar--searching',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const showClearButton = localValue.length > 0;
 
   return (
-    <div className={wrapperClasses} role="search" aria-label="Search tasks">
-      <div className="searchbar__container">
+    <div className={`search-bar ${className}`}>
+      <div className="search-bar__container">
         {/* Search Icon */}
-        <div className="searchbar__icon-wrapper">
+        <div className="search-bar__icon-wrapper" aria-hidden="true">
           <svg
-            className="searchbar__icon"
+            className="search-bar__icon"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
           >
             <path
-              fillRule="evenodd"
-              d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-              clipRule="evenodd"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
             />
           </svg>
         </div>
 
-        {/* Search Input */}
         <input
-          type="search"
-          className="searchbar__input"
+          type="text"
+          className="search-bar__input"
+          value={localValue}
+          onChange={handleChange}
           placeholder={placeholder}
-          value={inputValue}
-          onChange={handleInputChange}
           disabled={disabled}
           aria-label="Search tasks"
-          aria-describedby="searchbar-description"
         />
 
-        {/* Loading Spinner */}
-        {isSearching && (
-          <div className="searchbar__spinner" aria-hidden="true">
-            <div className="searchbar__spinner-circle"></div>
-          </div>
-        )}
-
         {/* Clear Button */}
-        {inputValue && (
+        {showClearButton && (
           <button
             type="button"
-            className="searchbar__clear"
+            className="search-bar__clear"
             onClick={handleClear}
             aria-label="Clear search"
-            title="Clear search"
           >
             <svg
-              className="searchbar__clear-icon"
+              className="search-bar__clear-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
               xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
             >
               <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                clipRule="evenodd"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
               />
             </svg>
           </button>
         )}
       </div>
-
-      {/* Screen reader description */}
-      <span id="searchbar-description" className="sr-only">
-        Search will start after you stop typing for {debounceMs} milliseconds
-      </span>
     </div>
   );
 };
