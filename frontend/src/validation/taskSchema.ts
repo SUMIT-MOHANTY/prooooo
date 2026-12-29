@@ -8,6 +8,14 @@
  * @version 1.0.0
  */
 
+/**
+ * Validation error for a single field
+ */
+export interface ValidationError {
+  field: string;
+  message: string;
+}
+
 export interface ValidationRule {
   required?: boolean;
   maxLength?: number;
@@ -51,67 +59,48 @@ export const taskSchema: TaskValidationSchema = {
 };
 
 /**
- * Validate a single field value against rules
+ * Validate a single field value against validation rules
+ * Returns the first error message found, or null if valid
  */
-export function validateField(
-  value: string | undefined | null,
+export const validateField = (
+  value: string,
   rules: ValidationRule[]
-): string | null {
+): string | null => {
   for (const rule of rules) {
-    // Required check
     if (rule.required && (!value || value.trim() === '')) {
       return rule.message;
     }
-
-    // Skip further checks if value is empty and not required
-    if (!value || value.trim() === '') {
-      continue;
-    }
-
-    // Min length check
-    if (rule.minLength !== undefined && value.length < rule.minLength) {
+    if (rule.minLength && value.length < rule.minLength) {
       return rule.message;
     }
-
-    // Max length check
-    if (rule.maxLength !== undefined && value.length > rule.maxLength) {
+    if (rule.maxLength && value.length > rule.maxLength) {
       return rule.message;
     }
-
-    // Pattern check
     if (rule.pattern && !rule.pattern.test(value)) {
       return rule.message;
     }
   }
-
   return null;
-}
+};
 
 /**
- * Validate entire task form
+ * Validate the entire task form
+ * Returns an array of validation errors, or empty array if valid
  */
-export function validateTaskForm(values: {
-  title?: string;
-  description?: string | null;
-}): { valid: boolean; errors: Record<string, string> } {
-  const errors: Record<string, string> = {};
+export const validateTaskForm = (
+  values: { title: string; description: string }
+): ValidationError[] => {
+  const errors: ValidationError[] = [];
 
-  // Validate title
   const titleError = validateField(values.title, taskSchema.title);
   if (titleError) {
-    errors.title = titleError;
+    errors.push({ field: 'title', message: titleError });
   }
 
-  // Validate description
-  const descError = validateField(values.description || '', taskSchema.description);
-  if (descError) {
-    errors.description = descError;
+  const descriptionError = validateField(values.description, taskSchema.description);
+  if (descriptionError) {
+    errors.push({ field: 'description', message: descriptionError });
   }
 
-  return {
-    valid: Object.keys(errors).length === 0,
-    errors,
-  };
-}
-
-export default taskSchema;
+  return errors;
+};

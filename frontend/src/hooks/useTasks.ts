@@ -1,171 +1,235 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import type { Task, TaskFilters, TaskCreateRequest, TaskUpdateRequest } from '../types/task';
-import { apiClient } from '../lib/api-client';
+import { useState, useEffect, useCallback } from 'react';
+import type { Task, TaskFilters, TaskSortOptions } from '../types/task';
+import { api } from '../lib/api-client';
+import { ApiError } from '../types/api';
 
-/**
- * Hook return type for useTasks
- */
 export interface UseTasksReturn {
-  /** Array of filtered tasks */
   tasks: Task[];
-  /** Loading state for initial fetch */
+  filteredTasks: Task[];
   loading: boolean;
-  /** Error state with message */
   error: string | null;
-  /** Current active filters */
   filters: TaskFilters;
-  /** Refetch tasks from API */
-  refetch: () => Promise<void>;
-  /** Delete a task by ID */
-  deleteTask: (id: number) => Promise<boolean>;
-  /** Toggle task completion status */
-  toggleTaskCompletion: (id: number) => Promise<boolean>;
-  /** Update filters */
+  searchQuery: string;
+  sortOptions: TaskSortOptions;
   setFilters: (filters: TaskFilters) => void;
-  /** Set search query */
   setSearchQuery: (query: string) => void;
+  setSortOptions: (options: TaskSortOptions) => void;
+  fetchTasks: () => Promise<void>;
+  createTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Task | null>;
+  updateTask: (id: number, task: Partial<Task>) => Promise<Task | null>;
+  deleteTask: (id: number) => Promise<boolean>;
+  toggleTaskCompletion: (id: number) => Promise<boolean>;
+  fetchTaskById: (id: number) => Promise<Task | null>;
+  clearError: () => void;
 }
 
-/**
- * Custom hook for task management operations
- * 
- * Encapsulates:
- * - Fetching tasks from API
- * - Client-side filtering by status and search query
- * - Task deletion with confirmation
- * - Toggle completion status
- * - Loading and error states
- * 
- * @returns {UseTasksReturn} All task state and operations
- */
-export const useTasks = (): UseTasksReturn => {
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+
+export function useTasks(): UseTasksReturn {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<TaskFilters>({});
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortOptions, setSortOptions] = useState<TaskSortOptions>({
+    field: 'createdAt',
+    order: 'desc',
+  });
 
-  /**
-   * Fetch tasks from the API
-   */
   const fetchTasks = useCallback(async () => {
     setLoading(true);
     setError(null);
-
     try {
-      const params: Record<string, string | boolean> = {};
-      if (filters.completed !== undefined) {
-        params.completed = filters.completed;
-      }
-      if (searchQuery.trim()) {
-        params.search = searchQuery.trim();
-      }
-
-      const response = await apiClient.request<Task[]>({
-        method: 'GET',
-        endpoint: '/api/tasks',
-        params: Object.keys(params).length > 0 ? params : undefined,
-      });
-
-      if (response.success && response.data) {
-        setTasks(response.data);
-      } else {
-        setError(response.error?.message || 'Failed to fetch tasks');
-      }
+      const response = await api.get<Task[]>('/tasks');
+      setTasks(response.data);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      setError(errorMessage);
+      const message = err instanceof ApiError ? err.message : 'Failed to fetch tasks';
+      setError(message);
+      console.error('Error fetching tasks:', err);
     } finally {
       setLoading(false);
     }
-  }, [filters.completed, searchQuery]);
+  }, []);
 
-  // Fetch tasks on mount and when filters/search change
-  useEffect(() => {
-    void fetchTasks();
-  }, [fetchTasks]);
+  const createTask = useCallback(async (
+    taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>
+  ): Promise<Task | null> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api.post<Task>('/tasks', taskData);
+      const newTask = response.data;
+      setTasks((prev) => [...prev, newTask]);
+      return newTask;
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : 'Failed to create task';
+      setError(message);
+      console.error('Error creating task:', err);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  /**
-   * Delete a task by ID
-   * @param {number} id - Task ID to delete
-   * @returns {Promise<boolean>} True if deletion succeeded
-   */
+  const updateTask = useCallback(async (
+    id: number,
+    taskData: Partial<Task>
+  ): Promise<Task | null> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api.put<Task>(`/tasks/${id}`, taskData);
+      const updatedTask = response.data;
+      setTasks((prev) =>
+        prev.map((task) => (task.id === id ? updatedTask : task))
+      );
+      return updatedTask;
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : 'Failed to update task';
+      setError(message);
+      console.error('Error updating task:', err);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const deleteTask = useCallback(async (id: number): Promise<boolean> => {
+    setLoading(true);
+    setError(null);
     try {
-      const response = await apiClient.request<void>({
-        method: 'DELETE',
-        endpoint: `/api/tasks/${id}`,
-      });
-
-      if (response.success) {
-        // Remove task from local state for immediate UI update
-        setTasks((prev) => prev.filter((t) => t.id !== id));
-        return true;
-      } else {
-        setError(response.error?.message || 'Failed to delete task');
-        return false;
-      }
+      await api.delete(`/tasks/${id}`);
+      setTasks((prev) => prev.filter((task) => task.id !== id));
+      return true;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred while deleting';
-      setError(errorMessage);
+      const message = err instanceof ApiError ? err.message : 'Failed to delete task';
+      setError(message);
+      console.error('Error deleting task:', err);
       return false;
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  /**
-   * Toggle task completion status
-   * @param {number} id - Task ID to toggle
-   * @returns {Promise<boolean>} True if toggle succeeded
-   */
   const toggleTaskCompletion = useCallback(async (id: number): Promise<boolean> => {
+    setLoading(true);
+    setError(null);
     try {
-      const response = await apiClient.request<Task>({
-        method: 'PATCH',
-        endpoint: `/api/tasks/${id}/complete`,
+      const response = await api.patch<Task>(`/tasks/${id}`, {
+        completed: !tasks.find((t) => t.id === id)?.completed,
       });
-
-      if (response.success && response.data) {
-        // Update task in local state for immediate UI update
-        setTasks((prev) =>
-          prev.map((t) => (t.id === id ? response.data! : t))
-        );
-        return true;
-      } else {
-        setError(response.error?.message || 'Failed to update task');
-        return false;
-      }
+      const updatedTask = response.data;
+      setTasks((prev) =>
+        prev.map((task) => (task.id === id ? updatedTask : task))
+      );
+      return true;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred while updating';
-      setError(errorMessage);
+      const message = err instanceof ApiError ? err.message : 'Failed to toggle task';
+      setError(message);
+      console.error('Error toggling task:', err);
       return false;
+    } finally {
+      setLoading(false);
+    }
+  }, [tasks]);
+
+  const fetchTaskById = useCallback(async (id: number): Promise<Task | null> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api.get<Task>(`/tasks/${id}`);
+      return response.data;
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : 'Failed to fetch task';
+      setError(message);
+      console.error('Error fetching task:', err);
+      return null;
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  /**
-   * Update filters
-   */
-  const updateFilters = useCallback((newFilters: TaskFilters) => {
-    setFilters(newFilters);
+  const clearError = useCallback(() => {
+    setError(null);
   }, []);
 
-  /**
-   * Set search query
-   */
-  const updateSearchQuery = useCallback((query: string) => {
-    setSearchQuery(query);
-  }, []);
+  // Apply filters and sorting whenever tasks, filters, searchQuery, or sortOptions change
+  useEffect(() => {
+    let result = [...tasks];
+
+    // Apply status filter
+    if (filters.status !== undefined && filters.status !== 'all') {
+      result = result.filter((task) =>
+        filters.status === 'completed' ? task.completed : !task.completed
+      );
+    }
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(
+        (task) =>
+          task.title.toLowerCase().includes(query) ||
+          (task.description?.toLowerCase().includes(query) ?? false)
+      );
+    }
+
+    // Apply sorting
+    result.sort((a, b) => {
+      const { field, order } = sortOptions;
+      const multiplier = order === 'asc' ? 1 : -1;
+
+      switch (field) {
+        case 'title':
+          return multiplier * a.title.localeCompare(b.title);
+        case 'dueDate':
+          if (!a.dueDate && !b.dueDate) return 0;
+          if (!a.dueDate) return multiplier * 1;
+          if (!b.dueDate) return multiplier * -1;
+          return (
+            multiplier *
+            (new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+          );
+        case 'priority':
+          const priorityOrder = { high: 3, medium: 2, low: 1 };
+          const aPriority = priorityOrder[a.priority || 'medium'];
+          const bPriority = priorityOrder[b.priority || 'medium'];
+          return multiplier * (aPriority - bPriority);
+        case 'createdAt':
+        default:
+          return (
+            multiplier *
+            (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+          );
+      }
+    });
+
+    setFilteredTasks(result);
+  }, [tasks, filters, searchQuery, sortOptions]);
+
+  // Fetch tasks on mount
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
 
   return {
     tasks,
+    filteredTasks,
     loading,
     error,
     filters,
-    refetch: fetchTasks,
+    searchQuery,
+    sortOptions,
+    setFilters,
+    setSearchQuery,
+    setSortOptions,
+    fetchTasks,
+    createTask,
+    updateTask,
     deleteTask,
     toggleTaskCompletion,
-    setFilters: updateFilters,
-    setSearchQuery: updateSearchQuery,
+    fetchTaskById,
+    clearError,
   };
-};
-
-export default useTasks;
+}

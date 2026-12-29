@@ -1,146 +1,145 @@
-/**
- * TaskList Page
- * 
- * Main task list page with fetching, display, filtering, search,
- * delete confirmation, and navigation to create/edit.
- * 
- * @author Frontend Team
- * @version 1.0.0
- */
-
-import React, { useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTasks } from '../hooks/useTasks';
 import { TaskItem } from '../components/task/TaskItem';
 import { TaskFilter, FilterType } from '../components/task/TaskFilter';
 import { SearchBar } from '../components/task/SearchBar';
+import { useToast } from '../context/ToastContext';
+import { Task } from '../types/task';
 
-/**
- * TaskList Page Component
- */
-const TaskList: React.FC = () => {
+interface TaskFilterProps {
+  currentFilter: FilterType;
+  onFilterChange: (filter: FilterType) => void;
+  counts: {
+    all: number;
+    active: number;
+    completed: number;
+  };
+  disabled?: boolean;
+}
+
+export const TaskList: React.FC = () => {
   const navigate = useNavigate();
-  
-  // Use custom hook for task management
+  const { showSuccess, showError } = useToast();
   const {
-    tasks,
     filteredTasks,
     loading,
     error,
-    filters,
     searchQuery,
-    setFilters,
     setSearchQuery,
-    refetch,
+    filters,
+    setFilters,
     deleteTask,
     toggleTaskCompletion,
+    fetchTasks,
   } = useTasks();
 
-  /**
-   * Calculate counts for filter badges
-   */
-  const counts = {
-    all: tasks.length,
-    active: tasks.filter(t => !t.completed).length,
-    completed: tasks.filter(t => t.completed).length,
-  };
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
 
-  /**
-   * Get current filter type based on filters state
-   */
-  const currentFilter: FilterType = 
-    filters.completed === undefined ? 'all' :
-    filters.completed === false ? 'active' : 'completed';
+  const handleFilterChange = useCallback(
+    (filter: FilterType) => {
+      setFilters({ ...filters, status: filter });
+    },
+    [filters, setFilters]
+  );
 
-  /**
-   * Handle filter change
-   */
-  const handleFilterChange = useCallback((filter: FilterType) => {
-    setFilters({
-      ...filters,
-      completed: filter === 'all' ? undefined : filter === 'completed',
-    });
-  }, [filters, setFilters]);
+  const handleSearch = useCallback(
+    (query: string) => {
+      setSearchQuery(query);
+    },
+    [setSearchQuery]
+  );
 
-  /**
-   * Handle navigation to create task
-   */
-  const handleCreateTask = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await fetchTasks();
+    setIsRefreshing(false);
+  }, [fetchTasks]);
+
+  const handleDelete = useCallback(
+    async (id: number) => {
+      if (deleteConfirmId === id) {
+        const success = await deleteTask(id);
+        if (success) {
+          showSuccess('Task deleted successfully');
+        } else {
+          showError('Failed to delete task');
+        }
+        setDeleteConfirmId(null);
+      } else {
+        setDeleteConfirmId(id);
+        // Auto-clear confirmation after 3 seconds
+        setTimeout(() => setDeleteConfirmId((prev) => (prev === id ? null : prev)), 3000);
+      }
+    },
+    [deleteConfirmId, deleteTask, showSuccess, showError]
+  );
+
+  const handleToggleComplete = useCallback(
+    async (id: number) => {
+      const success = await toggleTaskCompletion(id);
+      if (success) {
+        showSuccess('Task status updated');
+      } else {
+        showError('Failed to update task');
+      }
+    },
+    [toggleTaskCompletion, showSuccess, showError]
+  );
+
+  const handleEdit = useCallback(
+    (task: Task) => {
+      navigate(`/tasks/${task.id}/edit`);
+    },
+    [navigate]
+  );
+
+  const handleCreateNew = useCallback(() => {
     navigate('/tasks/new');
   }, [navigate]);
 
-  /**
-   * Handle navigation to edit task
-   */
-  const handleEditTask = useCallback((id: number) => {
-    navigate(`/tasks/${id}/edit`);
-  }, [navigate]);
+  // Calculate counts for filter tabs
+  const counts = {
+    all: filteredTasks.length,
+    active: filteredTasks.filter((t) => !t.completed).length,
+    completed: filteredTasks.filter((t) => t.completed).length,
+  };
 
-  /**
-   * Handle delete with success feedback
-   */
-  const handleDelete = useCallback(async (id: number) => {
-    const success = await deleteTask(id);
-    if (success) {
-      // Could trigger toast notification here
-      console.log('Task deleted successfully');
-    }
-  }, [deleteTask]);
+  const currentFilter: FilterType = filters.status || 'all';
 
-  /**
-   * Render loading state
-   */
-  if (loading && tasks.length === 0) {
+  if (loading && !filteredTasks.length) {
     return (
-      <div className="task-list task-list--loading">
-        <div className="task-list__header">
-          <h1 className="task-list__title">Tasks</h1>
-        </div>
-        <div className="task-list__loading">
-          <div className="task-list__spinner" aria-hidden="true"></div>
-          <p>Loading tasks...</p>
-        </div>
-      </div>
-    );
-  }
-
-  /**
-   * Render error state
-   */
-  if (error && tasks.length === 0) {
-    return (
-      <div className="task-list task-list--error">
-        <div className="task-list__header">
-          <h1 className="task-list__title">Tasks</h1>
-        </div>
-        <div className="task-list__error" role="alert">
-          <p className="task-list__error-title">Failed to load tasks</p>
-          <p className="task-list__error-message">{error}</p>
-          <button 
-            className="task-list__retry-btn"
-            onClick={refetch}
-          >
-            Try Again
-          </button>
-        </div>
+      <div className="task-list-loading">
+        <div className="spinner-large" />
+        <p>Loading tasks...</p>
       </div>
     );
   }
 
   return (
-    <div className="task-list">
-      {/* Header */}
-      <div className="task-list__header">
-        <h1 className="task-list__title">
-          Tasks
-          {loading && <span className="task-list__loading-indicator" aria-hidden="true">⟳</span>}
-        </h1>
-        <button 
-          className="task-list__create-btn"
-          onClick={handleCreateTask}
-          aria-label="Create new task"
+    <div className="task-list-container">
+      <div className="task-list-header">
+        <div className="task-list-title-section">
+          <h1>My Tasks</h1>
+          <span className="task-count">{filteredTasks.length} tasks</span>
+        </div>
+        <button
+          className="btn btn-primary btn-new-task"
+          onClick={handleCreateNew}
+          disabled={loading}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
@@ -148,85 +147,112 @@ const TaskList: React.FC = () => {
         </button>
       </div>
 
-      {/* Controls: Search and Filter */}
-      <div className="task-list__controls">
-        <div className="task-list__search">
-          <SearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Search by title..."
-            disabled={loading}
-          />
-        </div>
-        <TaskFilter
-          currentFilter={currentFilter}
-          onFilterChange={handleFilterChange}
-          counts={counts}
+      <div className="task-list-controls">
+        <SearchBar
+          value={searchQuery}
+          onSearch={handleSearch}
+          placeholder="Search tasks..."
           disabled={loading}
         />
+        <button
+          className={`btn btn-icon refresh-btn ${isRefreshing ? 'spinning' : ''}`}
+          onClick={handleRefresh}
+          disabled={loading || isRefreshing}
+          title="Refresh tasks"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
+          </svg>
+        </button>
       </div>
 
-      {/* Task List */}
-      <div className="task-list__content">
+      <TaskFilter
+        currentFilter={currentFilter}
+        onFilterChange={handleFilterChange}
+        counts={counts}
+        disabled={loading}
+      />
+
+      {error && (
+        <div className="error-banner" role="alert">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>{error}</span>
+          <button onClick={handleRefresh} className="retry-btn">
+            Retry
+          </button>
+        </div>
+      )}
+
+      <div className="task-list">
         {filteredTasks.length === 0 ? (
-          /* Empty State */
-          <div className="task-list__empty">
-            <div className="task-list__empty-icon" aria-hidden="true">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
-            </div>
-            <h3 className="task-list__empty-title">
-              {searchQuery || filters.completed !== undefined
-                ? 'No tasks found'
-                : 'No tasks yet'}
-            </h3>
-            <p className="task-list__empty-text">
-              {searchQuery || filters.completed !== undefined
-                ? 'Try adjusting your search or filters'
+          <div className="empty-state">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+            </svg>
+            <h3>No tasks found</h3>
+            <p>
+              {searchQuery
+                ? `No tasks match "${searchQuery}"`
+                : filters.status === 'completed'
+                ? 'No completed tasks yet'
+                : filters.status === 'active'
+                ? 'No active tasks - great job!'
                 : 'Get started by creating your first task'}
             </p>
-            {!searchQuery && filters.completed === undefined && (
-              <button 
-                className="task-list__empty-btn"
-                onClick={handleCreateTask}
-              >
+            {!searchQuery && !filters.status && (
+              <button className="btn btn-primary" onClick={handleCreateNew}>
                 Create Task
               </button>
             )}
           </div>
         ) : (
-          /* Task Items */
-          <ul className="task-list__items" role="list" aria-label="Task list">
-            {filteredTasks.map((task) => (
-              <li key={task.id} className="task-list__item">
-                <TaskItem
-                  task={task}
-                  onToggleComplete={toggleTaskCompletion}
-                  onDelete={handleDelete}
-                  onEdit={handleEditTask}
-                  loading={loading}
-                />
-              </li>
-            ))}
-          </ul>
+          filteredTasks.map((task) => (
+            <TaskItem
+              key={task.id}
+              task={task}
+              onToggle={() => handleToggleComplete(task.id)}
+              onEdit={() => handleEdit(task)}
+              onDelete={() => handleDelete(task.id)}
+              isConfirmingDelete={deleteConfirmId === task.id}
+            />
+          ))
         )}
       </div>
-
-      {/* Bottom stats */}
-      {filteredTasks.length > 0 && (
-        <div className="task-list__footer">
-          <p className="task-list__stats">
-            Showing {filteredTasks.length} of {tasks.length} tasks
-            {counts.completed > 0 && (
-              <span> • {Math.round((counts.completed / counts.all) * 100)}% complete</span>
-            )}
-          </p>
-        </div>
-      )}
     </div>
   );
 };
-
-export default TaskList;
