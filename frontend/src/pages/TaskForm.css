@@ -1,0 +1,675 @@
+/**
+ * TaskForm Component Styles
+ * 
+ * Modern, professional form styling with smooth interactions,
+ * validation states, and beautiful visual feedback.
+ * 
+ * @author Frontend Team
+ * @version 1.0.0
+ */
+
+/* ========================================
+   FORM CONTAINER / CARD
+   ======================================== */
+
+.task-form-container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.task-form-card {
+  background: linear-gradient(145deg, #ffffff 0%, #fafafa 100%);
+  border-radius: 20px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.06);
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.task-form-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+}
+
+/* ========================================
+   FORM HEADER
+   ======================================== */
+
+.task-form-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.task-form-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.task-form-subtitle {
+  font-size: 0.9375rem;
+  color: #64748b;
+  font-weight: 400;
+}
+
+/* ========================================
+   FORM GROUPS
+   ======================================== */
+
+.task-form-group {
+  margin-bottom: 1.75rem;
+  position: relative;
+}
+
+.task-form-group:last-of-type {
+  margin-bottom: 0.5rem;
+}
+
+/* ========================================
+   FORM LABELS
+   ======================================== */
+
+.task-form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+  transition: color 0.2s ease;
+}
+
+.task-form-group:focus-within .task-form-label {
+  color: #6366f1;
+}
+
+.task-form-label-required::after {
+  content: ' *';
+  color: #ef4444;
+}
+
+/* ========================================
+   FORM INPUTS
+   ======================================== */
+
+.task-form-input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-size: 0.9375rem;
+  color: #1e293b;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+}
+
+.task-form-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.task-form-input:hover {
+  border-color: #cbd5e1;
+  background: #fafafa;
+}
+
+.task-form-input:focus {
+  outline: none;
+  border-color: #6366f1;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.task-form-input:disabled {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Input Validation States */
+.task-form-input--error {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.task-form-input--error:focus {
+  border-color: #ef4444;
+  box-shadow:
+    0 0 0 4px rgba(239, 68, 68, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.task-form-input--valid {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+.task-form-input--valid:focus {
+  border-color: #22c55e;
+  box-shadow:
+    0 0 0 4px rgba(34, 197, 94, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Validation Icons */
+.task-form-input-wrapper {
+  position: relative;
+}
+
+.task-form-validation-icon {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.task-form-input--error ~ .task-form-validation-icon--error,
+.task-form-input--valid ~ .task-form-validation-icon--valid {
+  opacity: 1;
+}
+
+.task-form-validation-icon--error {
+  color: #ef4444;
+}
+
+.task-form-validation-icon--valid {
+  color: #22c55e;
+}
+
+/* ========================================
+   TEXTAREA
+   ======================================== */
+
+.task-form-textarea {
+  width: 100%;
+  min-height: 140px;
+  max-height: 400px;
+  padding: 0.875rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #1e293b;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  resize: vertical;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.task-form-textarea::placeholder {
+  color: #94a3b8;
+}
+
+.task-form-textarea:hover {
+  border-color: #cbd5e1;
+  background: #fafafa;
+}
+
+.task-form-textarea:focus {
+  outline: none;
+  border-color: #6366f1;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.task-form-textarea:disabled {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+  resize: none;
+}
+
+.task-form-textarea--error {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.task-form-textarea--error:focus {
+  border-color: #ef4444;
+  box-shadow:
+    0 0 0 4px rgba(239, 68, 68, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.task-form-char-count {
+  text-align: right;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-top: 0.375rem;
+  font-weight: 500;
+}
+
+.task-form-char-count--near-limit {
+  color: #f59e0b;
+}
+
+.task-form-char-count--over-limit {
+  color: #ef4444;
+}
+
+/* ========================================
+   CHECKBOX TOGGLE
+   ======================================== */
+
+.task-form-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.task-form-checkbox-group:hover {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.task-form-checkbox-group:focus-within {
+  border-color: #6366f1;
+  background: #ffffff;
+}
+
+.task-form-checkbox {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.task-form-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.task-form-checkbox-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.task-form-checkbox-input:checked + .task-form-checkbox-visual {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  border-color: #6366f1;
+}
+
+.task-form-checkbox-input:focus + .task-form-checkbox-visual {
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.task-form-checkbox-checkmark {
+  width: 14px;
+  height: 14px;
+  color: #ffffff;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.task-form-checkbox-input:checked + .task-form-checkbox-visual .task-form-checkbox-checkmark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.task-form-checkbox-label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  user-select: none;
+}
+
+.task-form-checkbox-input:checked ~ .task-form-checkbox-label {
+  color: #6366f1;
+}
+
+/* ========================================
+   ERROR MESSAGES
+   ======================================== */
+
+.task-form-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #fef2f2;
+  border-radius: 8px;
+  border-left: 3px solid #ef4444;
+  animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.task-form-error-icon {
+  width: 16px;
+  height: 16px;
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+.task-form-error-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #dc2626;
+}
+
+/* General Error Banner */
+.task-form-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  animation: shake 0.4s ease-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.task-form-error-banner-icon {
+  width: 20px;
+  height: 20px;
+  color: #dc2626;
+  flex-shrink: 0;
+}
+
+.task-form-error-banner-text {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #991b1b;
+}
+
+/* ========================================
+   FORM ACTIONS
+   ======================================== */
+
+.task-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* Primary Button */
+.task-form-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.task-form-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.task-form-btn--primary {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow:
+    0 1px 3px rgba(99, 102, 241, 0.3),
+    0 4px 12px rgba(99, 102, 241, 0.25);
+}
+
+.task-form-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 6px rgba(99, 102, 241, 0.4),
+    0 6px 16px rgba(99, 102, 241, 0.3);
+}
+
+.task-form-btn--primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow:
+    0 1px 3px rgba(99, 102, 241, 0.3),
+    0 4px 12px rgba(99, 102, 241, 0.25);
+}
+
+.task-form-btn--primary:disabled {
+  background: linear-gradient(135deg, #a5b4fc 0%, #c4b5fd 100%);
+}
+
+/* Secondary Button */
+.task-form-btn--secondary {
+  background: #ffffff;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+
+.task-form-btn--secondary:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.task-form-btn--secondary:active:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* ========================================
+   LOADING STATE
+   ======================================== */
+
+.task-form-btn--loading {
+  position: relative;
+  color: transparent !important;
+}
+
+.task-form-btn--loading .task-form-spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.task-form-btn--secondary.task-form-btn--loading .task-form-spinner {
+  border-color: rgba(100, 116, 139, 0.3);
+  border-top-color: #6366f1;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* ========================================
+   LOADING OVERLAY
+   ======================================== */
+
+.task-form-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.task-form-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.05),
+    0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.task-form-loader-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(99, 102, 241, 0.2);
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: spinCenter 0.8s linear infinite;
+}
+
+@keyframes spinCenter {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.task-form-loader-text {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+/* ========================================
+   RESPONSIVE STYLES
+   ======================================== */
+
+@media (max-width: 640px) {
+  .task-form-container {
+    padding: 1rem;
+  }
+
+  .task-form-card {
+    padding: 1.5rem;
+    border-radius: 16px;
+  }
+
+  .task-form-title {
+    font-size: 1.5rem;
+  }
+
+  .task-form-actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  .task-form-btn {
+    width: 100%;
+  }
+}
+
+/* ========================================
+   FOCUS VISIBLE (Accessibility)
+   ======================================== */
+
+.task-form-input:focus-visible,
+.task-form-textarea:focus-visible {
+  outline: none;
+}
+
+.task-form-btn:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .task-form-container,
+  .task-form-error,
+  .task-form-error-banner,
+  .task-form-input,
+  .task-form-textarea,
+  .task-form-checkbox-visual,
+  .task-form-btn,
+  .task-form-spinner {
+    animation: none;
+    transition: none;
+  }
+}
